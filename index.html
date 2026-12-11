@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evolución de los modelos atómicos</title>
+<meta name="claude:search" content="Web interactiva en español de Física y Química. Muestra en 3D los modelos atómicos de Dalton, Thomson, Rutherford, Bohr y el descubrimiento del neutrón por Chadwick, con línea del tiempo, giro con ratón o dedo, zoom y panel de teoría. Pensada para proyectar en clase, con fondo claro.">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--ink:#14213d;--mut:#4a5670;--line:#c9d3e6;--acc:#1e63d6;--hi:#fff1b8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:clamp(16px,1.2vw,22px)}
+#app{display:flex;flex-direction:column;height:100%;gap:.6rem;padding:.7rem 1rem}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:space-between}
+h1{margin:0;font-size:clamp(1.3rem,2.2vw,2.2rem)}
+h1 small{display:block;font-size:.5em;color:var(--mut);font-weight:500}
+.b{font:inherit;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:.6rem;padding:.35em .8em;min-height:2.4em;cursor:pointer}
+.b:hover:not(:disabled){border-color:var(--acc)}
+.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.b:disabled{opacity:.4;cursor:default}
+.hb{display:flex;gap:.5rem;flex-wrap:wrap}
+#pre{background:#fff;border:2px dashed var(--acc);border-radius:.7rem;padding:.5rem .9rem;font-size:1.1em}
+#tl{display:flex;gap:.5rem}
+#tl button{flex:1;font:inherit;background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .3rem;cursor:pointer;color:var(--ink);line-height:1.2}
+#tl button b{display:block;font-size:1.1em}
+#tl button span{color:var(--mut);font-size:.9em}
+#tl button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#tl button.on span{color:#dbe7ff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:2fr 1fr;gap:1rem}
+#sb{position:relative;display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:1rem;overflow:hidden;min-height:0}
+#cvw{position:relative;flex:1;min-height:0;background:linear-gradient(#fff,#e9eff9)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.95);border:2px solid var(--ink);border-radius:999px;padding:.05em .55em;font-weight:700;white-space:nowrap;font-size:1em}
+#legend{position:absolute;left:.6rem;top:.6rem;display:flex;flex-direction:column;gap:.25rem;background:rgba(255,255,255,.9);padding:.35rem .6rem;border-radius:.6rem;font-weight:600}
+#legend:empty{display:none}
+#legend i{display:inline-block;width:1.3em;height:1.3em;border-radius:50%;color:#fff;font-style:normal;text-align:center;line-height:1.3em;margin-right:.4em;font-weight:800}
+#status{position:absolute;right:.6rem;top:.6rem;background:rgba(255,255,255,.95);border:2px solid var(--line);border-radius:.6rem;padding:.3rem .7rem;font-weight:700}
+#status:empty{display:none}
+#msg{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.4rem .8rem;border-radius:.6rem}
+#msg:empty{display:none}
+.tb{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.6rem;border-top:2px solid var(--line)}
+.tb .sep{flex:1}
+.sw{display:flex;align-items:center;gap:.4rem;font-weight:600;cursor:pointer}
+.sw input{width:1.3em;height:1.3em;accent-color:var(--acc)}
+aside{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:1.2rem;overflow:auto;display:flex;flex-direction:column;gap:.9rem}
+h2{margin:0;font-size:clamp(1.6rem,2.4vw,2.6rem);line-height:1.15}
+#yr{color:var(--acc);font-weight:800;font-size:1.5em}
+#tx{margin:0;font-size:1.2em;line-height:1.5}
+.idea{background:var(--hi);border-left:8px solid #f2b705;border-radius:.4rem;padding:.7rem .9rem;font-weight:700;font-size:1.2em}
+.idea small{display:block;font-size:.65em;text-transform:uppercase;letter-spacing:.06em;color:#6b5400}
+#ex{margin:0;color:var(--mut);font-size:1.05em;line-height:1.45;border-top:2px solid var(--line);padding-top:.7rem}
+#nt{margin:0;color:var(--mut);font-style:italic;font-size:1.05em}
+footer{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+footer .b{font-size:1.1em;padding:.4em 1.4em}
+.fn{color:var(--mut);font-size:.8em;text-align:center;flex:1}
+body.pres{font-size:clamp(18px,1.6vw,30px)}
+body.pres h1{display:none}
+@media(max-width:820px){html,body{height:auto}#app{height:auto}main{display:flex;flex-direction:column}#sb{height:65vh;min-height:380px}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <h1>Evolución de los modelos atómicos</h1>
+ <div class="hb">
+  
+  <button class="b" id="fs">Pantalla completa</button>
+  <button class="b" id="pres">Modo presentación</button>
+ </div>
+</header>
+
+<nav id="tl"></nav>
+<main>
+ <section id="sb">
+  <div id="cvw"><div id="labels"></div><div id="legend"></div><div id="status"></div><div id="msg"></div></div>
+  <div class="tb">
+   <button class="b" id="zo" aria-label="Alejar">−</button>
+   <button class="b" id="zi" aria-label="Acercar">+</button>
+   <button class="b" id="rv">Restablecer vista</button>
+   <button class="b" id="pa">Pausar</button>
+   <label class="sw"><input type="checkbox" id="lab" checked> Mostrar etiquetas</label>
+   <span class="sep"></span>
+   <span id="sp" class="hb"></span>
+  </div>
+ </section>
+ <aside>
+  <h2 id="nm"></h2>
+  <div id="yr"></div>
+  <p id="tx"></p>
+  <p id="ex"></p>
+  <div class="idea"><small>Idea nueva</small><span id="id"></span></div>
+  <p id="nt"></p>
+ </aside>
+</main>
+<footer>
+ <button class="b pri" id="pv">← Anterior</button>
+ <span class="fn">Elaborado por Samuel Aarón López Melián · © 2026 · Todos los derechos reservados.</span>
+ <button class="b pri" id="nx">Siguiente →</button>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CSS={p:'#e53935',n:'#7b8494',e:'#1e63d6',q:'#ff8a80'},COL={p:0xe53935,n:0x7b8494,e:0x1e63d6},SIGN={p:'+',n:'0',e:'−'};
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+$('#cvw').prepend(renderer.domElement);
+const scene=new THREE.Scene(),W=new THREE.Group();scene.add(W);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8c4dc,.95));
+const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,5,4);scene.add(dl);
+const cam=new THREE.PerspectiveCamera(40,1,.05,200);
+const V={az:.4,el:.25,d:10},T={...V};
+let minD=2.5,paused=false,idx=0,cur=null,def=null,btns=[];
+const ctx={near:false},LB=[];
+const sTex={};
+function tex(ch){if(sTex[ch])return sTex[ch];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='bold 100px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='#fff';x.strokeText(ch,64,70);x.fillText(ch,64,70);return sTex[ch]=new THREE.CanvasTexture(c)}
+function glow(){if(sTex.g)return sTex.g;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,0,1)');g.addColorStop(.4,'rgba(255,190,0,.7)');g.addColorStop(1,'rgba(255,190,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return sTex.g=new THREE.CanvasTexture(c)}
+function part(k,r){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(r,32,24),new THREE.MeshStandardMaterial({color:COL[k],roughness:.45})));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(SIGN[k]),depthTest:false,transparent:true}));s.scale.setScalar(r*1.9);s.renderOrder=5;g.add(s);return g}
+function orb(r,rx,ry,tube){const g=new THREE.Group(),t=new THREE.Mesh(new THREE.TorusGeometry(r,tube||.018,8,128),new THREE.MeshBasicMaterial({color:0x8794b0}));t.rotation.x=Math.PI/2;g.add(t);g.rotation.set(rx,ry,0);W.add(g);return g}
+function anc(x,y,z){const o=new THREE.Object3D();o.position.set(x,y,z);W.add(o);return o}
+function lab(t,o,when,dy){const el=document.createElement('div');el.className='lb';el.textContent=t;$('#labels').appendChild(el);LB.push({el,o,when,dy:dy||0})}
+function nearAct(txt,dist){return{t:txt,fn(){setNear(!ctx.near,dist)},sync(b){b.textContent=ctx.near?'Vista general':txt}}}
+function setNear(v,dist){ctx.near=v;T.d=v?dist:def.d*fit();syncBtns()}
+function syncBtns(){cur.acts.forEach((a,i)=>a.sync&&a.sync(btns[i]))}
+function fit(){const a=$('#cvw').clientWidth/Math.max(1,$('#cvw').clientHeight);return Math.max(1,1.3/a)}
+
+const S=[
+{n:'Modelo de Dalton',y:'1808',tl:'Dalton',tx:'La materia está formada por átomos. Dalton los consideraba indivisibles. Según su modelo, los átomos de un mismo elemento eran iguales entre sí.',idea:'Los elementos se explican a partir de sus átomos.',nt:'',leg:[],d:6.5,az:.5,el:.2,min:2.5,
+ build(){const g=new THREE.SphereGeometry(1.5,64,48),p=g.attributes.position,c=[],a=new THREE.Color(0xa9bbd6),b=new THREE.Color(0x5d7396),k=new THREE.Color();
+  for(let i=0;i<p.count;i++){k.copy(b).lerp(a,clamp((p.getY(i)*.6+p.getX(i)*.4)/3+.5,0,1));c.push(k.r,k.g,k.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  W.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35})));
+  lab('Átomo: esfera maciza e indivisible',anc(0,1.5,0));return{acts:[]}}},
+{n:'Modelo de Thomson',y:'1904',tl:'Thomson',tx:'El átomo contiene electrones. La carga positiva está repartida por toda la esfera. Los electrones están incrustados en ella.',idea:'El átomo tiene partes más pequeñas.',nt:'',leg:[['q','Carga positiva'],['e','Electrón']],d:7,az:.3,el:.2,min:2.5,
+ build(){let open=false;const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+  const sph=new THREE.Mesh(new THREE.SphereGeometry(1.6,48,36),new THREE.MeshStandardMaterial({color:0xff8a80,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false,roughness:.5}));W.add(sph);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.6,64),new THREE.MeshBasicMaterial({color:0xffb4ad,side:THREE.DoubleSide}));disc.visible=false;W.add(disc);
+  const P=[[-.9,.5,-.05],[.8,.7,0],[0,-.9,0],[-.3,.1,-.9],[.6,-.4,-.7],[-.7,-.6,0],[.2,.9,-.6],[.5,.2,.9],[-.4,.6,.8],[.1,-.5,1],[.9,-.3,.5]];
+  const es=P.map(q=>{const e=part('e',.16);e.position.set(...q);e.userData.b=q;W.add(e);return e});
+  lab('Carga positiva repartida',anc(-1.2,1.1,-.6));lab('Electrón',es[1],0,14);
+  function apply(){sph.material.clippingPlanes=open?[plane]:[];sph.material.opacity=open?.55:.38;sph.material.needsUpdate=true;disc.visible=open;es.forEach(e=>e.visible=!open||e.userData.b[2]<=.1)}
+  return{acts:[{t:'Ver interior',fn(){open=!open;apply();if(open){T.az=.25;T.el=.15}syncBtns()},sync(b){b.textContent=open?'Cerrar esfera':'Ver interior'}}],
+   anim(t){es.forEach((e,i)=>{const q=e.userData.b;e.position.set(q[0]+.04*Math.sin(t*2+i),q[1]+.04*Math.cos(t*2.3+i),q[2]+.04*Math.sin(t*1.7+i*2))})}}}},
+{n:'Modelo de Rutherford',y:'1911',tl:'Rutherford',tx:'El núcleo es pequeño, positivo y concentra casi toda la masa. Los electrones se encuentran alrededor. La mayor parte del átomo es espacio vacío.',idea:'La carga positiva se concentra en el núcleo.',nt:'Experimento de la lámina de oro: casi todas las partículas alfa la atravesaban y unas pocas se desviaban mucho.',leg:[['p','Núcleo (positivo)'],['e','Electrón']],d:13,az:.4,el:.3,min:.6,
+ build(){const nuc=part('p',.22);W.add(nuc);
+  const es=[[3,.5,0,1.1,0],[3.7,-.9,.6,.8,2],[4.3,.2,1.5,.6,4]].map(([r,rx,ry,sp,ph])=>{const o=orb(r,rx,ry),e=part('e',.17);o.add(e);return{e,r,sp,ph}});
+  lab('Núcleo (+)',nuc,'far',20);lab('Electrón',es[0].e,'far',14);lab('Espacio vacío',anc(1.5,0,0),'far');lab('Núcleo muy pequeño y positivo',nuc,'near',90);
+  return{acts:[nearAct('Acercar al núcleo',1.6)],anim(t){es.forEach(o=>{const a=t*o.sp+o.ph;o.e.position.set(o.r*Math.cos(a),0,o.r*Math.sin(a))})}}}},
+{n:'Modelo de Bohr',y:'1913',tl:'Bohr',tx:'El electrón solo puede tener ciertas energías. Si absorbe energía, puede subir de nivel. Si baja de nivel, emite luz.',idea:'Hay niveles de energía definidos.',nt:'Ejemplo: átomo de hidrógeno.',leg:[['p','Protón'],['e','Electrón']],d:11,az:.3,el:.5,min:2.5,
+ build(){const R=[1.6,2.9,4.2];const nuc=part('p',.3);W.add(nuc);R.forEach((r,i)=>{orb(r,0,0,.03);lab('n = '+(i+1),anc(r*.71,0,-r*.71))});
+  const el=part('e',.2);W.add(el);lab('Protón (+)',nuc,0,26);lab('Electrón',el,0,16);
+  let L=0,r=R[0],a=0,fl=[];const st=m=>$('#status').textContent=m;st('Electrón en n = 1');
+  function emit(){const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glow(),transparent:true,depthTest:false}));gl.position.copy(el.position);W.add(gl);
+   const ph=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),new THREE.MeshBasicMaterial({color:0xffb300,transparent:true}));ph.position.copy(el.position);W.add(ph);
+   fl.push({gl,ph,dir:el.position.clone().normalize(),age:0})}
+  return{acts:[
+   {t:'Absorber energía',fn(){L=1;st('Electrón en n = 2 (absorbió energía)');syncBtns()},sync(b){b.disabled=L!==0}},
+   {t:'Emitir luz',fn(){L=0;emit();st('Electrón en n = 1 (emitió luz)');syncBtns()},sync(b){b.disabled=L!==1}}],
+   anim(t,dt,dp){a+=dp*2.4/r;r+=(R[L]-r)*(1-Math.exp(-dt*4));el.position.set(r*Math.cos(a),0,r*Math.sin(a));
+    fl=fl.filter(f=>{f.age+=dt;f.gl.scale.setScalar(1.2+f.age*3);f.gl.material.opacity=Math.max(0,1-f.age/.9);f.ph.position.addScaledVector(f.dir,dt*3.5);f.ph.material.opacity=Math.max(0,1-f.age/1.6);
+     if(f.age>1.6){W.remove(f.gl,f.ph);return false}return true})}}}},
+{n:'Descubrimiento del neutrón · Chadwick',y:'1932',tl:'Chadwick',tx:'Chadwick descubrió el neutrón. Los neutrones están en el núcleo y no tienen carga eléctrica. Su masa es parecida a la del protón.',idea:'El núcleo puede contener protones y neutrones.',nt:'Ejemplo: átomo de helio-4.',leg:[['p','Protón'],['n','Neutrón'],['e','Electrón']],d:11,az:.4,el:.3,min:1.2,
+ build(){const nu=new THREE.Group();W.add(nu);const Q=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],ty=['p','n','n','p'];
+  const ps=Q.map((q,i)=>{const o=part(ty[i],.27);o.position.set(q[0]*.2,q[1]*.2,q[2]*.2);nu.add(o);return o});
+  const es=[[3,.6,0,1,0],[3.6,-.7,1.2,.75,3]].map(([r,rx,ry,sp,ph])=>{const o=orb(r,rx,ry),e=part('e',.17);o.add(e);return{e,r,sp,ph}});
+  lab('Núcleo: 2 protones y 2 neutrones',nu,'far',70);lab('Electrón',es[0].e,'far',14);
+  ps.forEach((p,i)=>lab(ty[i]==='p'?'Protón':'Neutrón',p,'near',30));
+  return{acts:[nearAct('Ver el núcleo',2.6)],anim(t,dt,dp){nu.rotation.y+=dp*.4;es.forEach(o=>{const a=t*o.sp+o.ph;o.e.position.set(o.r*Math.cos(a),0,o.r*Math.sin(a))})}}}},
+{n:'Modelo actual: nube de electrones',y:'1926',tl:'Modelo actual',tx:'Los electrones no siguen órbitas fijas. Se mueven alrededor del núcleo en una zona llamada nube de electrones. Donde hay más puntos, es más probable encontrar al electrón.',idea:'Solo podemos saber dónde es más probable que esté el electrón.',nt:'Propuesto por Schrödinger y otros científicos hacia 1926. Ejemplo: átomo de hidrógeno.',leg:[['p','Núcleo'],['e','Zona probable del electrón']],d:11,az:.4,el:.3,min:2.5,
+ build(){const nuc=part('p',.2);W.add(nuc);const N=3500,pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const r=Math.min(4,-.6*Math.log((1-Math.random())*(1-Math.random())*(1-Math.random())+1e-9)),u=Math.random()*2-1,f=Math.random()*6.2832,s=Math.sqrt(1-u*u);pos[i*3]=r*s*Math.cos(f);pos[i*3+1]=r*u;pos[i*3+2]=r*s*Math.sin(f)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(16,16,15,0,6.3);x.fill();
+  const cloud=new THREE.Points(g,new THREE.PointsMaterial({color:0x1e63d6,size:.11,map:new THREE.CanvasTexture(c),alphaTest:.3,transparent:true,opacity:.6,depthWrite:false}));W.add(cloud);
+  lab('Núcleo (+)',nuc,0,16);lab('Nube de electrones (−)',anc(2.4,1.6,0));lab('Más puntos: electrón más probable',anc(0,-1.2,0));
+  return{acts:[],anim(t,dt,dp){cloud.rotation.y+=dp*.15;cloud.rotation.x+=dp*.05}}}}
+];
+
+const EX=['Los átomos no se crean ni se destruyen en una reacción química: solo se reorganizan. Los átomos de elementos distintos tienen masas distintas.','Thomson descubrió el electrón en 1897. Su modelo se comparaba con un pudin con pasas. El átomo es neutro: la carga positiva compensa la negativa.','Su modelo recuerda a un pequeño sistema solar: el núcleo en el centro y los electrones alrededor.','Los electrones no pueden estar entre dos niveles: solo saltan de uno a otro. Cada elemento emite luz de colores propios, según los saltos de sus electrones.','El protón tiene carga positiva y el neutrón no tiene carga. Por eso el núcleo es positivo. Protones y neutrones forman casi toda la masa del átomo.','Los electrones se describen con probabilidades, no con caminos exactos. A cada zona de la nube donde es probable encontrarlos se le llama orbital.'];
+function go(i){idx=clamp(i,0,S.length-1);const s=S[idx];def=s;minD=s.min;
+ while(W.children.length)W.remove(W.children[0]);LB.length=0;$('#labels').innerHTML='';$('#status').textContent='';ctx.near=false;
+ cur=s.build();cur.acts=cur.acts||[];
+ $('#nm').textContent=s.n;$('#yr').textContent=s.y;$('#tx').textContent=s.tx;$('#id').textContent=s.idea;$('#nt').textContent=s.nt;$('#ex').textContent=EX[idx]||'';
+ $('#legend').innerHTML=s.leg.map(([k,t])=>'<div><i style="background:'+CSS[k]+'">'+(k==='q'?'+':SIGN[k])+'</i>'+t+'</div>').join('');
+ const sp=$('#sp');sp.innerHTML='';btns=cur.acts.map(a=>{const b=document.createElement('button');b.className='b pri';b.textContent=a.t;b.onclick=()=>a.fn(b);sp.appendChild(b);return b});
+ document.querySelectorAll('#tl button').forEach((b,j)=>b.classList.toggle('on',j===idx));
+ $('#pv').disabled=idx===0;$('#nx').disabled=idx===S.length-1;
+ T.az=s.az;T.el=s.el;T.d=s.d*fit();syncBtns()}
+$('#tl').innerHTML=S.map((s,i)=>'<button data-i="'+i+'"><b>'+s.tl+'</b><span>'+s.y+'</span></button>').join('');
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('#pv').onclick=()=>go(idx-1);$('#nx').onclick=()=>go(idx+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+
+$('#rv').onclick=()=>{T.az=def.az;T.el=def.el;setNear(false)};
+const zoom=f=>T.d=clamp(T.d*f,minD,30);
+$('#zi').onclick=()=>zoom(.8);$('#zo').onclick=()=>zoom(1.25);
+$('#pa').onclick=e=>{paused=!paused;e.target.textContent=paused?'Reanudar':'Pausar'};
+function setPres(v){document.body.classList.toggle('pres',v);$('#pres').textContent=v?'Salir de presentación':'Modo presentación';resize()}
+$('#pres').onclick=()=>setPres(!document.body.classList.contains('pres'));
+$('#fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){setPres(true);const m=$('#msg');m.textContent='Pantalla completa no disponible aquí: modo presentación activado.';setTimeout(()=>m.textContent='',3500)}};
+const cvs=renderer.domElement,P=new Map();let pd=0;
+const pinch=()=>{if(P.size!==2)return 0;const [a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cvs.addEventListener('pointerdown',e=>{cvs.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=pinch()});
+cvs.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(P.size===1){T.az-=(n[0]-o[0])*.008;T.el=clamp(T.el+(n[1]-o[1])*.008,-1.4,1.4)}
+ P.set(e.pointerId,n);if(P.size===2){const d=pinch();if(pd&&d)zoom(pd/d);pd=d}});
+['pointerup','pointercancel'].forEach(t=>cvs.addEventListener(t,e=>{P.delete(e.pointerId);pd=pinch()}));
+cvs.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+function resize(){const w=$('#cvw').clientWidth,h=$('#cvw').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe($('#cvw'));
+const v3=new THREE.Vector3();let last=performance.now(),tm=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const dp=paused?0:dt;tm+=dp;
+ if(cur.anim)cur.anim(tm,dt,dp);
+ const k=1-Math.exp(-dt*7);for(const q of['az','el','d'])V[q]+=(T[q]-V[q])*k;
+ const ce=Math.cos(V.el);cam.position.set(V.d*ce*Math.sin(V.az),V.d*Math.sin(V.el),V.d*ce*Math.cos(V.az));cam.lookAt(0,0,0);
+ renderer.render(scene,cam);
+ const w=$('#cvw').clientWidth,h=$('#cvw').clientHeight,on=$('#lab').checked;
+ LB.forEach(l=>{const ok=on&&(!l.when||(l.when==='near')===ctx.near);if(ok){l.o.getWorldPosition(v3);v3.project(cam);if(v3.z>1){l.el.style.display='none';return}
+  l.el.style.display='';l.el.style.left=(v3.x*.5+.5)*w+'px';l.el.style.top=(-v3.y*.5+.5)*h-l.dy+'px'}else l.el.style.display='none'});
+ requestAnimationFrame(loop)}
+resize();go(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
